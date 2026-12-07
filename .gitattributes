@@ -1,0 +1,2 @@
+* text=auto eol=lf
+research/reference/* -text whitespace=cr-at-eol

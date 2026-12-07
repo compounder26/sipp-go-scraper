@@ -1,0 +1,2 @@
+# Offline SIPP ETL and aggregate predictor audit; the current study pins its own stack.
+beautifulsoup4==4.15.0

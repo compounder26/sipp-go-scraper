@@ -1,0 +1,12 @@
+{
+  "schema": "sipp-source-reference-v1",
+  "institutions": 928,
+  "case_records": 0,
+  "metadata_basis": "Institution-only projection of the research court crosswalk for offline covariates",
+  "institution_crosswalk_source_sha256": "ba2870c537e351b438b0a5f9c0a32043de9bac75d4ad4362214397945515c24b",
+  "files": {
+    "cases_audit_columns.csv": "687d0e92e3de1e7be5fa48a25c25692fac4e01639021da93bccbfff425621968",
+    "court_metadata_enriched.json": "11e958b5dbb096d126235b36f26844421b546d390b9ca4734b47990a22aeaf09",
+    "public_field_dictionary.csv": "98b252f83b0738280c984e6c4685361bc350ec2e98bac638d55d176b4091d587"
+  }
+}
