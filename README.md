@@ -2,24 +2,40 @@
 
 A Go collector for public Indonesian court case listings and advertised case pages. The collector records request and coverage evidence so that incomplete observations remain visible. The offline tools turn stopped archives into typed SQLite tables for research.
 
-## Build and test
+## Clone, build and test
 
 You need Go 1.25 or newer. The collector and its local fixture tests use Go. The native SQLite command currently requires Windows x64. Python 3.12 or newer and the pinned Python dependencies are needed for the Python export and validation tools.
 
 ```sh
+git clone https://github.com/compounder26/sipp-go-scraper.git
+cd sipp-go-scraper
 go build .
 go test ./...
 go vet . ./cmd/... ./internal/offline/...
 go vet -unsafeptr=false ./internal/nativesqlite
-python -m pip install -r research/scripts/requirements.txt
-python -m unittest discover -s research/scripts -p 'test_sipp_*.py'
 ```
 
 Go HTTP tests use loopback servers. The Windows SQLite bindings convert pointers returned by the system DLL, which the `unsafeptr` analyzer flags. The second vet command runs the remaining analyzers for that package. The Python integration test builds and validates a synthetic archive in a temporary directory. On a machine with `.exe` suffixes, run `sipp-go-scraper.exe` after building.
 
+Set up Python for offline export and validation:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r research/scripts/requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s research/scripts -p 'test_sipp_*.py'
+```
+
+On macOS and Linux, create the environment with `python3.12 -m venv .venv`
+and use `.venv/bin/python`. In the export examples below, use that environment's
+interpreter for `python`.
+
 ## Plan a collection
 
 An inventory entry identifies an institution and an independently verified public listings URL. Use `inventory.example.json` to see the required fields. The example uses a reserved domain. `--plan` validates the scope and writes a manifest without contacting any court.
+
+Keep the working inventory outside the clone or name it
+`inventory.local.json`. The collector requires public endpoints and rejects
+embedded URL credentials before it writes a plan or coverage manifest.
 
 ```sh
 go run . --inventory inventory.example.json --output archive/plan-example --from 2026-01-01 --to 2026-01-31 --all --plan

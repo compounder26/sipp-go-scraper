@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -70,7 +71,10 @@ func selectCourts(raw []byte, cfg Config) ([]Court, []Court, error) {
 		wanted[normalized(name)] = false
 	}
 	selected, excluded := []Court{}, []Court{}
-	for _, c := range inventory {
+	for index, c := range inventory {
+		if err := validateInventoryURLs(c); err != nil {
+			return nil, nil, fmt.Errorf("inventory entry %d: %w", index+1, err)
+		}
 		_, named := wanted[normalized(c.Name)]
 		if named {
 			wanted[normalized(c.Name)] = true
@@ -90,6 +94,39 @@ func selectCourts(raw []byte, cfg Config) ([]Court, []Court, error) {
 		return nil, nil, fmt.Errorf("no_identity_verified_selected_endpoints")
 	}
 	return selected, excluded, nil
+}
+
+func validateInventoryURLs(c Court) error {
+	check := func(field, raw string) error {
+		if raw == "" {
+			return nil
+		}
+		parsed, err := url.Parse(raw)
+		if err != nil {
+			return fmt.Errorf("%s is not a valid URL", field)
+		}
+		if parsed.User != nil {
+			return fmt.Errorf("%s must not contain credentials", field)
+		}
+		return nil
+	}
+	if err := check("preferred_sipp_url", c.URL); err != nil {
+		return err
+	}
+	if err := check("recovery_route_base_url", c.RouteBase); err != nil {
+		return err
+	}
+	if c.IdentityBinding != nil {
+		if err := check("recovery_identity_binding.endpoint_url", c.IdentityBinding.Endpoint); err != nil {
+			return err
+		}
+		for _, source := range c.IdentityBinding.Sources {
+			if err := check("recovery_identity_binding.official_sources.source_url", source.URL); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 func collectionContext(parent context.Context, duration time.Duration) (context.Context, context.CancelFunc) {
 	if duration > 0 {

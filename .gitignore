@@ -27,5 +27,9 @@ two_machine/payload*/
 # Local collections and credentials
 .env
 .env.*
+*.pem
+*.key
+*.pfx
+/inventory.local.json
 *.sqlite3
 *.sqlite3-*
